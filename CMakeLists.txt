@@ -3,6 +3,7 @@ project(soft-body)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(PKG_CONFIG_EXECUTABLE "/opt/homebrew/bin/pkg-config" CACHE FILEPATH "" FORCE)
 find_package(PkgConfig REQUIRED)
 find_package(OpenGL REQUIRED)
