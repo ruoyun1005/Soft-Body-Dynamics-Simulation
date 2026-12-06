@@ -2,16 +2,18 @@
 #include<iostream>
 #include<vector>
 #include<glm/vec3.hpp>
-#include <utility>
 #include <algorithm>
+#include <utility>
+#include <map>
 
 using namespace std;
 using namespace glm;
 
 float phi = (1.0f + sqrt(5.0f)) / 2.0f;
+float r = sqrt(1.0f + phi * phi); 
 
 vector<pair<int, int>> edges_id;
-
+map<pair<int, int>, int> midpoint_cache;
 
 
 vector<vec3> vertices = {
@@ -27,6 +29,48 @@ vector<array<int,3>> faces = {
     {3,9,4}, {3,4,2}, {3,2,6}, {3,6,8}, {3,8,9},
     {4,9,5}, {2,4,11}, {6,2,10}, {8,6,7}, {9,8,1}
 };
+
+int get_midpoint(int a, int b, map<pair<int, int>, int>& cache, float r){
+    pair<int, int> key = {std::min(a,b), std::max(a,b)};
+
+    auto it = cache.find(key);
+    if(it !=cache.end()){
+        return it->second;
+    }
+    else{
+        vec3 pt_a = vertices[a];
+        vec3 pt_b = vertices[b];
+
+        vec3 pt_d =normalize((pt_a + pt_b)/2.0f)*r;
+        vertices.push_back(pt_d);
+        int index = vertices.size() - 1;
+        cache[key] = index;
+        
+        return index;
+    }
+}
+
+//要把每一個面再細分成四個三角面
+void seperate_mesh(){
+    vector<array<int,3>> new_faces;
+    for (auto&face : faces){
+        int a = face[0];
+        int b = face[1];
+        int c = face[2];
+
+        int d = get_midpoint(a, b, midpoint_cache, r);
+        int e = get_midpoint(a, c, midpoint_cache, r);
+        int f = get_midpoint(b, c, midpoint_cache, r);
+        
+        new_faces.push_back({a,d,e});
+        new_faces.push_back({d,b,f});
+        new_faces.push_back({e,f,c});
+        new_faces.push_back({d,f,e});
+    }
+    faces = new_faces;
+}
+
+
 
 void mesh_generator(){
     for (auto&face : faces){
@@ -48,8 +92,17 @@ void mesh_generator(){
         if(find(edges_id.begin(), edges_id.end(), e3) == edges_id.end()){
             edges_id.push_back(e3);
         };       
+    } //cout << edges_list << endl;
+}
+
+void build_icosphere(int subdiv){
+    for (int i = 0; i < subdiv; i++) {
+        seperate_mesh();
     }
 
+    mesh_generator();
 
-    //cout << edges_list << endl;
+    cout << "V = " << vertices.size()
+         << ", E = " << edges_id.size()
+         << ", F = " << faces.size() << endl;
 }

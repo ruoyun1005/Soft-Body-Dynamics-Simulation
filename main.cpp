@@ -35,6 +35,8 @@ float dt = 0.02;
 float x_0 = 0;
 float v_0 = 5;
 
+float floor_y = -2.0f;
+
 vec3 gravity = vec3(0.0f, -9.8f, 0.0f);
 float restitution = 0.3f;
 
@@ -65,9 +67,9 @@ void Display(GLFWwindow* window)
         glVertex3f(a.x, a.y, a.z);
         glVertex3f(b.x, b.y, b.z);
     }
-    DrawGrid();
     glEnd();
 
+    DrawGrid(floor_y);
     glfwSwapBuffers(window);
 }
 void init() {
@@ -76,7 +78,7 @@ void init() {
 
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
-    mesh_generator();
+    build_icosphere(2);
     mesh_structure();
     H =  compute_H(edges_list);
     W = compute_W(dt, H, points_list[0].m);
@@ -88,7 +90,7 @@ void step_simulation(){
     accumulate_force(points_list, edges_list);
     apply_W(points_list, W, dt, H);
     integrate(points_list, dt, gravity);
-    collide_floor(points_list, -2.0f, 0.3f);
+    collide_floor(points_list, floor_y, 0.3f);
 
     static int frame = 0;
 if (++frame % 30 == 0) {

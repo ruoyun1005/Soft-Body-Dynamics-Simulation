@@ -30,7 +30,7 @@ struct Force {
 vector<Point> points_list;
 vector<Edge> edges_list;
 
-MatrixXf H_init = MatrixXf::Zero(12, 12);
+
 
 void mesh_structure(){
     for(auto& point : vertices){
@@ -73,6 +73,7 @@ Force compute_force(vector<Point>& points_list, Edge edge){
 }
 
 void accumulate_force(vector<Point>& points_list, vector<Edge>& edges_list){
+    
     for(auto& p: points_list){
         p.f = vec3(0.0f);
     }
@@ -85,6 +86,9 @@ void accumulate_force(vector<Point>& points_list, vector<Edge>& edges_list){
 
 
 MatrixXf compute_H(vector<Edge>& edges_list){
+    
+    int n =points_list.size();
+    MatrixXf H_init = MatrixXf::Zero(n, n);
     for (auto& e : edges_list){
         //cout << "p1=" << e.p1 << " p2=" << e.p2 << " k=" << e.k << endl;
         H_init(e.p1, e.p2) += e.k;
@@ -97,7 +101,9 @@ MatrixXf compute_H(vector<Edge>& edges_list){
 }
 
 MatrixXf compute_W(float dt, MatrixXf H, float m){
-    MatrixXf I = MatrixXf::Identity(12, 12);
+    
+    int n = H.rows();
+    MatrixXf I = MatrixXf::Identity(n, n);
     MatrixXf A = I - dt*dt/m*H;
     MatrixXf W = A.inverse();
 
@@ -105,6 +111,7 @@ MatrixXf compute_W(float dt, MatrixXf H, float m){
 }
 
 void apply_W(vector<Point>& points_list, const MatrixXf& W, float dt, const MatrixXf&H){
+    
     int n = points_list.size();
     VectorXf fx(n), fy(n), fz(n);
     VectorXf vx(n), vy(n), vz(n);
@@ -129,6 +136,7 @@ void apply_W(vector<Point>& points_list, const MatrixXf& W, float dt, const Matr
 }
 
 void integrate(vector<Point>& points_list, float dt, vec3 gravity){
+    
     for(auto& p : points_list){
         vec3 f_ext = gravity * p.m;
         p.v += (p.f + f_ext) * (dt / p.m);
