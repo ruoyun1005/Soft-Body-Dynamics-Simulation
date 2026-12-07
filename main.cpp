@@ -40,6 +40,8 @@ float floor_y = -2.0f;
 vec3 gravity = vec3(0.0f, -9.8f, 0.0f);
 float restitution = 0.3f;
 
+float nRT;
+
 MatrixXf H, W;
 
 void Display(GLFWwindow* window)

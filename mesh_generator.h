@@ -1,6 +1,7 @@
 #pragma once
 #include<iostream>
 #include<vector>
+#include <array>
 #include<glm/vec3.hpp>
 #include <algorithm>
 #include <utility>
@@ -23,7 +24,7 @@ vector<vec3> vertices = {
 };
 
 // 每個面的頂點索引
-vector<array<int,3>> faces = {
+vector<std::array<int,3>> faces = {
     {0,11,5}, {0,5,1}, {0,1,7}, {0,7,10}, {0,10,11},
     {1,5,9}, {5,11,4}, {11,10,2}, {10,7,6}, {7,1,8},
     {3,9,4}, {3,4,2}, {3,2,6}, {3,6,8}, {3,8,9},
@@ -52,7 +53,7 @@ int get_midpoint(int a, int b, map<pair<int, int>, int>& cache, float r){
 
 //要把每一個面再細分成四個三角面
 void seperate_mesh(){
-    vector<array<int,3>> new_faces;
+    vector<std::array<int,3>> new_faces;
     for (auto&face : faces){
         int a = face[0];
         int b = face[1];

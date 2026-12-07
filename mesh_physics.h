@@ -6,8 +6,8 @@
 #include <algorithm>
 #include<Eigen/Dense>
 
-
 #include "mesh_generator.h"
+
 using namespace std;
 using namespace glm;
 using namespace Eigen;
@@ -30,7 +30,7 @@ struct Force {
 vector<Point> points_list;
 vector<Edge> edges_list;
 
-
+float pi = 3.1415;
 
 void mesh_structure(){
     for(auto& point : vertices){
@@ -54,6 +54,28 @@ void mesh_structure(){
     }
 }
 
+float compute_volume(){
+    // 因爲球體一直動，所以要算質心，質心 centroid 就是所有頂點位置的平均
+    float n = points_list.size();
+    vec3 sum(0.0f);
+    for(auto& point : points_list){
+        sum += point.x;
+    }
+    vec3 centroid = sum / n;
+
+    float rx = 0.0f, ry = 0.0f, rz = 0.0f;
+    for (auto& p : points_list) {
+        rx = std::max(rx, std::abs(p.x.x - centroid.x));
+        ry = std::max(ry, std::abs(p.x.y - centroid.y));
+        rz = std::max(rz, std::abs(p.x.z - centroid.z));
+    }
+    float v = 4/3 * pi * rx * ry * rz;
+    return v;
+}
+
+void pressure_model(){
+
+}
 
 Force compute_force(vector<Point>& points_list, Edge edge){
     vec3 p1 = points_list[edge.p1].x;
