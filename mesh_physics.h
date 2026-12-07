@@ -37,7 +37,7 @@ void mesh_structure(){
         Point p;
         p.x = point;
         p.v = vec3 (0.0f, 0.0f, 0.0f);
-        p.m = 1.0f;
+        p.m = 12.0f / 162.0f;
 
         points_list.push_back(p);
     }
@@ -69,12 +69,24 @@ float compute_volume(){
         ry = std::max(ry, std::abs(p.x.y - centroid.y));
         rz = std::max(rz, std::abs(p.x.z - centroid.z));
     }
-    float v = 4/3 * pi * rx * ry * rz;
+    float v = 4.0/3.0 * pi * rx * ry * rz;
+    cout<<v<<", "<<rx<<", "<<ry <<", "<<rz<< endl;
     return v;
 }
 
-void pressure_model(){
+void add_pressure_forces(float v, float nRT){
+    float P = nRT / v;
 
+    for(auto&face: faces){
+        int a = face[0], b = face[1], c = face[2];
+        vec3 e1 =  points_list[b].x - points_list[a].x;
+        vec3 e2 = points_list[c].x - points_list[a].x;
+
+        vec3 F = P * 0.5f * cross(e1, e2);
+        points_list[a].f += F/3.0f;
+        points_list[b].f += F/3.0f;
+        points_list[c].f += F/3.0f;
+    }
 }
 
 Force compute_force(vector<Point>& points_list, Edge edge){
